@@ -30,18 +30,6 @@ class Store {
     fun displayStatus(e:Event)=if(e.status==EventStatus.Upcoming && remaining(e)==0) "Full" else e.status.name
     fun nextEventId()="E%03d".format((events.maxOfOrNull{it.id.drop(1).toInt()}?:0)+1)
     fun add(e:Event){eventList.add(e)}
-    fun reserve(s:Student,e:Event):Reservation {
-        require(e.status==EventStatus.Upcoming){"Event is not upcoming."}
-        require(reservations.none{it.studentId==s.id && it.eventId==e.id && it.status==ReservationStatus.Active}){"Duplicate reservation."}
-        require(remaining(e)>0){"Event is full."}
-        val r=Reservation("R%03d".format((reservations.maxOfOrNull{it.id.drop(1).toInt()}?:0)+1),s.id,e.id,ReservationStatus.Active)
-        reservationList.add(r); return r
-    }
-    fun cancelReservation(s:Student,id:String){
-        val r=reservations.find{it.id.equals(id,true)&&it.studentId==s.id} ?: error("Reservation not found.")
-        require(r.status==ReservationStatus.Active && event(r.eventId)?.status==EventStatus.Upcoming){"Reservation cannot be cancelled."}
-        r.status=ReservationStatus.UserCancelled
-    }
     fun cancelEvent(e:Event){
         require(e.status==EventStatus.Upcoming){"Only upcoming events can be cancelled."}
         e.status=EventStatus.Cancelled
